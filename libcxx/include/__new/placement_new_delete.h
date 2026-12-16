@@ -27,8 +27,17 @@ operator new(std::size_t, void* __p) _NOEXCEPT {
 operator new[](std::size_t, void* __p) _NOEXCEPT {
   return __p;
 }
-inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX26 void operator delete(void*, void*) _NOEXCEPT {}
-inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX26 void operator delete[](void*, void*) _NOEXCEPT {}
+
+#  if defined(__CUDA__) && defined(__clang__) && __clang_major__ <= 23 && _LIBCPP_STD_VER >= 26
+#    define _LIBCPP_PLACEMENT_DELETE_HOST __attribute__((host))
+#  else
+#    define _LIBCPP_PLACEMENT_DELETE_HOST
+#  endif
+inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX26 _LIBCPP_PLACEMENT_DELETE_HOST void
+operator delete(void*, void*) _NOEXCEPT {}
+inline _LIBCPP_HIDE_FROM_ABI _LIBCPP_CONSTEXPR_SINCE_CXX26 _LIBCPP_PLACEMENT_DELETE_HOST void
+operator delete[](void*, void*) _NOEXCEPT {}
+#  undef _LIBCPP_PLACEMENT_DELETE_HOST
 #endif
 
 #endif // _LIBCPP___NEW_PLACEMENT_NEW_DELETE_H
